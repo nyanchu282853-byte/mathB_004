@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高校数学B「数列」フラッシュカード5択クイズ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* フラッシュカードの切り替えアニメーション */
+        @keyframes cardSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.985);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .card-animate {
+            animation: cardSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 解説エリアの展開アニメーション */
+        @keyframes fadeSlideDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .explanation-animate {
+            animation: fadeSlideDown 0.3s ease-out forwards;
+        }
+
+        /* KaTeX 数式の微調整 */
+        .katex {
+            font-size: 1.15em;
+        }
+        .problem-math .katex {
+            font-size: 1.35em;
+        }
+        @media (max-width: 640px) {
+            .problem-math .katex {
+                font-size: 1.18em;
+            }
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-800 selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ヘッダー：タイトルと学習進捗 -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-20">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-lg shadow-inner">
+                    ∑
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">数学B「数列」フラッシュクイズ</h1>
+                    <p class="text-[11px] text-slate-400">等差数列の和・自然数と奇数の和・等比数列</p>
+                </div>
+            </div>
+
+            <!-- 学習進捗バッジ -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <span class="text-amber-400">🔥</span>
+                    <span class="text-slate-300">連続</span>
+                    <span id="stat-streak" class="font-bold text-white text-sm sm:text-base">0</span>
+                </div>
+                <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <span class="text-emerald-400">✓</span>
+                    <span class="text-slate-300">正答率</span>
+                    <span id="stat-rate" class="font-bold text-white text-sm sm:text-base">--%</span>
+                </div>
+                <div class="bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <span class="text-slate-300">解答</span>
+                    <span id="stat-total" class="font-bold text-white text-sm sm:text-base">0</span>
+                    <span class="text-slate-400 text-xs">問</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col gap-5">
+
+        <!-- 単元フィルターバー -->
+        <section aria-label="出題単元フィルター" class="flex flex-wrap items-center gap-2">
+            <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm bg-indigo-600 text-white">
+                すべて出題
+            </button>
+            <button data-filter="arith_sum" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                等差数列の和
+            </button>
+            <button data-filter="nat_odd_sum" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                自然数・奇数の和
+            </button>
+            <button data-filter="geom" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+                等比数列の一般項・項
+            </button>
+        </section>
+
+        <!-- フラッシュカード本体 -->
+        <article id="flashcard" class="bg-white rounded-3xl shadow-lg border border-slate-200/80 overflow-hidden card-animate">
+            <!-- カード上部メタ情報 -->
+            <div class="bg-slate-50 border-b border-slate-200/80 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="q-category-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800">
+                        等差数列の和
+                    </span>
+                    <span id="q-ref-badge" class="text-xs text-slate-500 font-medium">
+                        プリント例8・練習25/26 準拠
+                    </span>
+                </div>
+                <button id="btn-skip" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-slate-200/60 transition-colors" title="別の数値で新しい問題を生成">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>数値を変えて再出題</span>
+                </button>
+            </div>
+
+            <!-- 問題文エリア -->
+            <div class="px-5 sm:px-8 pt-6 pb-5">
+                <p id="q-instruction" class="text-sm sm:text-base font-semibold text-slate-600 mb-3">
+                    次の等差数列の和 S を求めよ。
+                </p>
+                <div id="q-math-box" class="problem-math bg-slate-50/90 border border-slate-200/80 rounded-2xl px-4 py-6 sm:py-7 text-center overflow-x-auto flex items-center justify-center min-h-[104px]">
+                    <!-- 数式がここにレンダリングされます -->
+                </div>
+            </div>
+
+            <!-- 5択の選択肢エリア -->
+            <div class="px-5 sm:px-8 pb-7">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">選択肢（5択から1つ選択）</span>
+                    <span id="answer-status-text" class="text-xs font-bold"></span>
+                </div>
+                <div id="choices-container" class="grid grid-cols-1 gap-2.5">
+                    <!-- 選択肢ボタンが動的に生成されます -->
+                </div>
+            </div>
+
+            <!-- 解答後の詳細解説エリア（初期は非表示） -->
+            <div id="explanation-panel" class="hidden border-t border-slate-200 bg-slate-50/80 px-5 sm:px-8 py-6 explanation-animate">
+                <!-- 正誤バナー -->
+                <div id="result-banner" class="rounded-2xl p-4 mb-5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="result-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold shrink-0"></div>
+                        <div>
+                            <h2 id="result-title" class="font-bold text-base sm:text-lg"></h2>
+                            <p id="result-subtitle" class="text-xs sm:text-sm opacity-90"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 考え方・公式ポイント -->
+                <div class="bg-white rounded-2xl border border-indigo-100 p-4 sm:p-5 mb-4 shadow-sm">
+                    <div class="flex items-center gap-2 text-indigo-700 font-bold text-xs sm:text-sm mb-2">
+                        <span class="px-2 py-0.5 bg-indigo-600 text-white rounded text-[11px]">POINT</span>
+                        <span>使用する公式・考え方</span>
+                    </div>
+                    <div id="exp-formula" class="text-sm sm:text-base text-slate-800 overflow-x-auto py-1"></div>
+                </div>
+
+                <!-- ステップごとの計算過程 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex items-center gap-2 text-slate-800 font-bold text-xs sm:text-sm mb-3 pb-2 border-b border-slate-100">
+                        <span class="w-5 h-5 rounded-full bg-slate-800 text-white inline-flex items-center justify-center text-xs">解</span>
+                        <span>ステップごとの詳しい計算過程</span>
+                    </div>
+                    <ol id="exp-steps" class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                        <!-- ステップリストが動的に挿入されます -->
+                    </ol>
+                </div>
+
+                <!-- アクションボタン（次の問題 / 同じパターンの類題） -->
+                <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
+                    <button id="btn-retry-similar" type="button" class="px-5 py-3.5 rounded-2xl font-bold text-sm bg-white text-indigo-700 border-2 border-indigo-200 hover:bg-indigo-50 hover:border-indigo-300 transition-all flex items-center justify-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>同じパターンの類題に挑戦</span>
+                    </button>
+                    <button id="btn-next" type="button" class="px-6 py-3.5 rounded-2xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-md shadow-indigo-200">
+                        <span>次の問題へ</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </article>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="text-center text-xs text-slate-400 py-4 px-4">
+        問題はアクセス・解答のたびに新しい数値と選択肢順序で自動生成されます
+    </footer>
+
+    <script>
+        /**
+         * 高校数学B「数列」フラッシュカード5択クイズ
+         * プリント（例8〜例10、練習25〜32）の全6パターンを動的に数値生成
+         */
+
+        // ==========================================
+        // ユーティリティ関数
+        // ==========================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // KaTeX 安全レンダリングヘルパー
+        function renderMathHTML(tex, displayMode = false) {
+            try {
+                if (typeof katex !== 'undefined') {
+                    return katex.renderToString(tex, {
+                        throwOnError: false,
+                        displayMode: displayMode
+                    });
+                }
+            } catch (e) {
+                console.error('KaTeX render error:', e);
+            }
+            return `<span>${tex}</span>`;
+        }
+
+        // 負の数を括弧で囲むヘルパー（式代入用）
+        function parenNeg(num) {
+            return num < 0 ? `(${num})` : `${num}`;
+        }
+
+        // 分数表記ヘルパー（分子・分母）
+        function fracTex(num, den) {
+            if (den === 1) return `${num}`;
+            if (num < 0) return `-\\frac{${Math.abs(num)}}{${den}}`;
+            return `\\frac{${num}}{${den}}`;
+        }
+
+        // 選択肢配列を重複なく5つに整えるヘルパー
+        function buildFiveChoices(correctObj, distractorCandidates, fallbackGenerator) {
+            const seen = new Set([correctObj.tex]);
+            const list = [{ ...correctObj, isCorrect: true }];
+
+            for (const item of distractorCandidates) {
+                if (list.length >= 5) break;
+                if (item && item.tex && !seen.has(item.tex)) {
+                    seen.add(item.tex);
+                    list.push({ ...item, isCorrect: false });
+                }
+            }
+
+            let guard = 0;
+            while (list.length < 5 && guard < 50) {
+                guard++;
+                const extra = fallbackGenerator(guard);
+                if (extra && extra.tex && !seen.has(extra.tex)) {
+                    seen.add(extra.tex);
+                    list.push({ ...extra, isCorrect: false });
+                }
+            }
+
+            return shuffleArray(list);
+        }
+
+        // ==========================================
+        // 6パターンの問題ジェネレーター
+        // ==========================================
+
+        /**
+         * パターン1：等差数列の和（末項が与えられたタイプ / 例8・練習25, 26）
+         */
+        function generateArithSum() {
+            const isDecreasing = Math.random() < 0.5;
+            const n = randInt(12, 45);
+            let a, d;
+
+            if (isDecreasing) {
+                d = -randInt(2, 6);
+                const lMin = randInt(3, 25);
+                a = lMin - (n - 1) * d;
+            } else {
+                d = randInt(2, 7);
+                a = randInt(4, 35);
+            }
+
+            const l = a + (n - 1) * d;
+            const a2 = a + d;
+            const a3 = a + 2 * d;
+            const sum = (n * (a + l)) / 2;
+
+            // よくある誤答パターン
+            const wrongNPlus1 = ((n + 1) * (a + l)) / 2;
+            const wrongNMinus1 = ((n - 1) * (a + l)) / 2;
+            const wrongNoHalf = n * (a + l);
+            const wrongDiffSign = Math.abs(Math.round(((Math.abs(a - l) / Math.abs(d)) * (a + l)) / 2)) || (sum + d * 10);
+
+            const choices = buildFiveChoices(
+                { tex: `${sum}` },
+                [
+                    { tex: `${wrongNPlus1}` },
+                    { tex: `${wrongNMinus1}` },
+                    { tex: `${wrongNoHalf}` },
+                    { tex: `${wrongDiffSign}` }
+                ],
+                (k) => ({ tex: `${sum + (k % 2 === 0 ? 1 : -1) * Math.abs(d) * Math.ceil(k / 2)}` })
+            );
+
+            const dAbs = Math.abs(d);
+            const signEq = d >= 0
+                ? `${a} + ${d}(n - 1) = ${l}`
+                : `${a} + (n - 1) \\cdot (${d}) = ${l}`;
+            const expandedEq = d >= 0
+                ? `${d}(n - 1) = ${l - a}`
+                : `-${dAbs}(n - 1) = ${l - a}`;
+
+            return {
+                patternId: 'arith_sum',
+                filterGroup: 'arith_sum',
+                categoryName: '等差数列の和',
+                refLabel: 'プリント 例8・練習25, 26',
+                instruction: '次の等差数列の和 S を求めよ。',
+                problemTex: `${a},\\ ${a2},\\ ${a3},\\ \\dots,\\ ${l}`,
+                choices,
+                formulaTex: `\\text{一般項: } a_n = a + (n - 1)d \\qquad \\text{和の公式: } S = \\frac{1}{2}n(a + l)`,
+                steps: [
+                    `<strong>初項と公差を読み取る：</strong><br>初項は ${renderMathHTML(`a = ${a}`)}、隣り合う項の差から公差は ${renderMathHTML(`d = ${a2} - ${a} = ${d}`)} です。`,
+                    `<strong>末項 ${renderMathHTML(`${l}`)} が第何項か（項数 ${renderMathHTML('n')}）を求める：</strong><br>項数を ${renderMathHTML('n')} とすると、一般項の式より<br>${renderMathHTML(signEq)}<br>${renderMathHTML(expandedEq)}<br>${renderMathHTML(`n - 1 = ${(l - a) / d}`)} より、項数は ${renderMathHTML(`n = ${n}`)} となります。`,
+                    `<strong>等差数列の和の公式に代入する：</strong><br>初項 ${renderMathHTML(`a = ${a}`)}、末項 ${renderMathHTML(`l = ${l}`)}、項数 ${renderMathHTML(`n = ${n}`)} を公式に代入すると、<br>${renderMathHTML(`S = \\frac{1}{2} \\cdot ${n}(${a} + ${l}) = \\frac{1}{2} \\cdot ${n} \\cdot ${a + l} = ${sum}`)}`
+                ]
+            };
+        }
+
+        /**
+         * パターン2：自然数の和（例9(1)・練習27(1), 28(1)）
+         */
+        function generateNatSum() {
+            const n = randInt(20, 95);
+            const sum = (n * (n + 1)) / 2;
+
+            // よくある誤答パターン
+            const wrongMinus = (n * (n - 1)) / 2;
+            const wrongNoHalf = n * (n + 1);
+            const wrongNextN = ((n + 1) * (n + 2)) / 2;
+            const wrongSquare = n * n;
+
+            const choices = buildFiveChoices(
+                { tex: `${sum}` },
+                [
+                    { tex: `${wrongMinus}` },
+                    { tex: `${wrongNoHalf}` },
+                    { tex: `${wrongNextN}` },
+                    { tex: `${wrongSquare}` }
+                ],
+                (k) => ({ tex: `${sum + k * n}` })
+            );
+
+            return {
+                patternId: 'nat_sum',
+                filterGroup: 'nat_odd_sum',
+                categoryName: '自然数の和',
+                refLabel: 'プリント 例9(1)・練習27(1), 28(1)',
+                instruction: '次の自然数の和を求めよ。',
+                problemTex: `1 + 2 + 3 + \\dots + ${n}`,
+                choices,
+                formulaTex: `1 + 2 + 3 + \\dots + n = \\frac{1}{2}n(n + 1)`,
+                steps: [
+                    `<strong>項数 ${renderMathHTML('n')} を確認する：</strong><br>${renderMathHTML('1')} から ${renderMathHTML(`${n}`)} までの自然数の和なので、項数は ${renderMathHTML(`n = ${n}`)} です。`,
+                    `<strong>自然数の和の公式に代入する：</strong><br>${renderMathHTML(`1 + 2 + 3 + \\dots + ${n} = \\frac{1}{2} \\cdot ${n}(${n} + 1)`)}`,
+                    `<strong>計算を整理する：</strong><br>${renderMathHTML(`= \\frac{1}{2} \\cdot ${n} \\cdot ${n + 1} = ${sum}`)}`
+                ]
+            };
+        }
+
+        /**
+         * パターン3：奇数の和（例9(2)・練習27(2), 28(2)）
+         */
+        function generateOddSum() {
+            const k = randInt(10, 50);
+            const lastOdd = 2 * k - 1;
+            const sum = k * k;
+
+            // よくある誤答パターン
+            const wrongKPlus1 = (k + 1) * (k + 1);
+            const wrongKMinus1 = (k - 1) * (k - 1);
+            const wrongNatFormula = (lastOdd * (lastOdd + 1)) / 2;
+            const wrongHalfLast = Math.floor(lastOdd / 2) * Math.floor(lastOdd / 2);
+
+            const choices = buildFiveChoices(
+                { tex: `${sum}` },
+                [
+                    { tex: `${wrongKPlus1}` },
+                    { tex: `${wrongKMinus1}` },
+                    { tex: `${wrongNatFormula}` },
+                    { tex: `${wrongHalfLast}` }
+                ],
+                (idx) => ({ tex: `${(k + idx + 1) * (k + idx + 1)}` })
+            );
+
+            return {
+                patternId: 'odd_sum',
+                filterGroup: 'nat_odd_sum',
+                categoryName: '奇数の和',
+                refLabel: 'プリント 例9(2)・練習27(2), 28(2)',
+                instruction: '次の奇数の和を求めよ。',
+                problemTex: `1 + 3 + 5 + \\dots + ${lastOdd}`,
+                choices,
+                formulaTex: `1 + 3 + 5 + \\dots + (2n - 1) = n^2`,
+                steps: [
+                    `<strong>末項を ${renderMathHTML('2n - 1')} の形で表し、項数 ${renderMathHTML('n')} を求める：</strong><br>${renderMathHTML(`2n - 1 = ${lastOdd}`)} を解くと、${renderMathHTML(`2n = ${lastOdd + 1}`)} より、項数は ${renderMathHTML(`n = ${k}`)} です。<br>（つまり、${renderMathHTML(`${lastOdd} = 2 \\cdot ${k} - 1`)} は第 ${renderMathHTML(`${k}`)} 番目の奇数）`,
+                    `<strong>奇数の和の公式に当てはめる：</strong><br>${renderMathHTML(`1 + 3 + 5 + \\dots + (2 \\cdot ${k} - 1) = ${k}^2`)}`,
+                    `<strong>2乗を計算する：</strong><br>${renderMathHTML(`${k}^2 = ${sum}`)}`
+                ]
+            };
+        }
+
+        /**
+         * パターン4：等比数列の一般項（初項と公比が与えられるタイプ / 例10(1)・練習31(1)(2), 32(1)(2)）
+         */
+        function generateGeomGeneralGiven() {
+            const subType = randChoice(['standard_int', 'same_base', 'neg_same_base', 'frac_r']);
+
+            let aTex, rTex, correctTex, distractors, steps;
+
+            if (subType === 'standard_int') {
+                // 例：初項5, 公比3 / 初項5, 公比-3
+                const a = randChoice([2, 3, 4, 5, 6, 7, -2, -3, -4, -5]);
+                let r = randChoice([2, 3, 4, 5, -2, -3, -4]);
+                while (Math.abs(a) === Math.abs(r)) {
+                    r = randChoice([2, 3, 4, 5, -2, -3, -4]);
+                }
+
+                aTex = `${a}`;
+                rTex = `${r}`;
+                const rPowNMinus1 = r < 0 ? `(${r})^{n-1}` : `${r}^{n-1}`;
+                const rPowN = r < 0 ? `(${r})^n` : `${r}^n`;
+                const aPowNMinus1 = a < 0 ? `(${a})^{n-1}` : `${a}^{n-1}`;
+
+                correctTex = `a_n = ${a}${r < 0 ? `(${r})^{n-1}` : ` \\cdot ${r}^{n-1}`}`;
+                distractors = [
+                    { tex: `a_n = ${a}${r < 0 ? `(${r})^n` : ` \\cdot ${r}^n`}` },
+                    { tex: `a_n = ${r}${a < 0 ? `(${a})^{n-1}` : ` \\cdot ${a}^{n-1}`}` },
+                    { tex: `a_n = (${a * r})^{n-1}` },
+                    { tex: `a_n = ${a} + ${parenNeg(r)}(n - 1)` }
+                ];
+
+                steps = [
+                    `<strong>初項と公比を確認する：</strong><br>初項 ${renderMathHTML(`a = ${a}`)}、公比 ${renderMathHTML(`r = ${r}`)} です。`,
+                    `<strong>一般項の公式 ${renderMathHTML('a_n = ar^{n-1}')} に代入する：</strong><br>${renderMathHTML(`a_n = ${a} \\cdot ${rPowNMinus1}`)}<br>（注：掛け算を先にまとめて ${renderMathHTML(`(${a * r})^{n-1}`)} としないように注意しましょう）`
+                ];
+            } else if (subType === 'same_base' || subType === 'neg_same_base') {
+                // 例：初項-7, 公比-7 （練習31(2)タイプ）や 初項3, 公比3
+                const val = subType === 'neg_same_base' ? -randInt(2, 8) : randInt(2, 8);
+                aTex = `${val}`;
+                rTex = `${val}`;
+
+                const baseDisp = val < 0 ? `(${val})` : `${val}`;
+                correctTex = `a_n = ${baseDisp}^n`;
+
+                distractors = [
+                    { tex: `a_n = ${baseDisp}^{n-1}` },
+                    { tex: `a_n = ${val} \\cdot ${baseDisp}^n` },
+                    { tex: `a_n = ${val * val}^{n-1}` },
+                    { tex: `a_n = -${Math.abs(val)}^n` }
+                ];
+                if (val > 0) {
+                    distractors[3] = { tex: `a_n = (${val * 2})^{n-1}` };
+                }
+
+                steps = [
+                    `<strong>初項と公比を公式 ${renderMathHTML('a_n = ar^{n-1}')} に代入する：</strong><br>初項 ${renderMathHTML(`a = ${val}`)}、公比 ${renderMathHTML(`r = ${val}`)} を代入すると、<br>${renderMathHTML(`a_n = ${val} \\cdot ${baseDisp}^{n-1}`)}`,
+                    `<strong>指数法則で式をまとめる：</strong><br>${renderMathHTML(`${baseDisp}^1 \\cdot ${baseDisp}^{n-1} = ${baseDisp}^{1 + (n - 1)} = ${baseDisp}^n`)}<br>よって、${renderMathHTML(`a_n = ${baseDisp}^n`)} とスッキリ表せます。`
+                ];
+            } else {
+                // 分数の公比：初項7, 公比 -1/2 （練習32(1)タイプ）
+                const a = randChoice([3, 4, 5, 6, 7, 8, -3, -5]);
+                const den = randChoice([2, 3, 4, 5]);
+                const isNeg = Math.random() < 0.6;
+                aTex = `${a}`;
+                rTex = isNeg ? `-\\frac{1}{${den}}` : `\\frac{1}{${den}}`;
+
+                const rParen = isNeg ? `\\left(-\\frac{1}{${den}}\\right)` : `\\left(\\frac{1}{${den}}\\right)`;
+                correctTex = `a_n = ${a}${rParen}^{n-1}`;
+
+                distractors = [
+                    { tex: `a_n = ${a}${rParen}^n` },
+                    { tex: `a_n = ${isNeg ? '-' : ''}\\frac{1}{${den}}(${a})^{n-1}` },
+                    { tex: `a_n = ${a}\\left(${isNeg ? '' : '-'}\\frac{1}{${den}}\\right)^{n-1}` },
+                    { tex: `a_n = \\left(${isNeg ? '-' : ''}\\frac{${a}}{${den}}\\right)^{n-1}` }
+                ];
+
+                steps = [
+                    `<strong>初項と公比を確認する：</strong><br>初項 ${renderMathHTML(`a = ${aTex}`)}、公比 ${renderMathHTML(`r = ${rTex}`)} です。`,
+                    `<strong>一般項の公式 ${renderMathHTML('a_n = ar^{n-1}')} に代入する：</strong><br>公比が分数なので括弧をつけて代入します。<br>${renderMathHTML(`a_n = ${a}${rParen}^{n-1}`)}`
+                ];
+            }
+
+            const choices = buildFiveChoices(
+                { tex: correctTex },
+                distractors,
+                (k) => ({ tex: `a_n = ${aTex} \\cdot ${k + 2}^{n-1}` })
+            );
+
+            return {
+                patternId: 'geom_general_given',
+                filterGroup: 'geom',
+                categoryName: '等比数列の一般項',
+                refLabel: 'プリント 例10(1)・練習31(1)(2), 32(1)(2)',
+                instruction: '次の等比数列 {aₙ} の一般項 aₙ を求めよ。',
+                problemTex: `\\text{初項 } ${aTex},\\ \\text{公比 } ${rTex}`,
+                choices,
+                formulaTex: `\\text{初項 } a,\\ \\text{公比 } r \\text{ の等比数列の一般項: } a_n = ar^{n-1}`,
+                steps
+            };
+        }
+
+        /**
+         * パターン5：等比数列の一般項（数列の並びから求めるタイプ / 例10(2)・練習31(3), 32(3)）
+         */
+        function generateGeomGeneralSeq() {
+            const isFractionSeq = Math.random() < 0.55;
+
+            if (isFractionSeq) {
+                // 例：1/3, 1/9, 1/27, 1/81, ... または 1/4, -1/16, 1/64, -1/256, ...
+                const base = randChoice([2, 3, 4, 5]);
+                const alternating = Math.random() < 0.45;
+                const t1 = `\\frac{1}{${base}}`;
+                const t2 = alternating ? `-\\frac{1}{${base * base}}` : `\\frac{1}{${base * base}}`;
+                const t3 = `\\frac{1}{${Math.pow(base, 3)}}`;
+                const t4 = alternating ? `-\\frac{1}{${Math.pow(base, 4)}}` : `\\frac{1}{${Math.pow(base, 4)}}`;
+
+                const rTex = alternating ? `-\\frac{1}{${base}}` : `\\frac{1}{${base}}`;
+                const correctTex = alternating
+                    ? `a_n = \\left(-\\frac{1}{${base}}\\right)^n`
+                    : `a_n = \\left(\\frac{1}{${base}}\\right)^n`;
+
+                const distractors = [
+                    { tex: alternating ? `a_n = \\left(-\\frac{1}{${base}}\\right)^{n-1}` : `a_n = \\left(\\frac{1}{${base}}\\right)^{n-1}` },
+                    { tex: alternating ? `a_n = \\left(\\frac{1}{${base}}\\right)^n` : `a_n = \\left(-\\frac{1}{${base}}\\right)^n` },
+                    { tex: `a_n = ${base}^{n-1}` },
+                    { tex: `a_n = \\frac{1}{${base}} \\cdot ${base}^{n-1}` }
+                ];
+
+                const choices = buildFiveChoices(
+                    { tex: correctTex },
+                    distractors,
+                    (k) => ({ tex: `a_n = \\left(\\frac{1}{${base + k}}\\right)^n` })
+                );
+
+                const rParen = alternating ? `\\left(-\\frac{1}{${base}}\\right)` : `\\left(\\frac{1}{${base}}\\right)`;
+
+                return {
+                    patternId: 'geom_general_seq',
+                    filterGroup: 'geom',
+                    categoryName: '等比数列の一般項（数列から）',
+                    refLabel: 'プリント 例10(2)・練習31(3)',
+                    instruction: '次の等比数列 {aₙ} の一般項 aₙ を求めよ。',
+                    problemTex: `${t1},\\ ${t2},\\ ${t3},\\ ${t4},\\ \\dots`,
+                    choices,
+                    formulaTex: `a_n = ar^{n-1} \\qquad \\left(\\text{公比 } r = \\frac{\\text{第2項}}{\\text{第1項}}\\right)`,
+                    steps: [
+                        `<strong>初項と公比を求める：</strong><br>第1項より初項は ${renderMathHTML(`a = ${t1}`)} です。<br>公比 ${renderMathHTML('r')} は、第1項に何を掛けると第2項になるかを考えると、<br>${renderMathHTML(`${t1} \\cdot r = ${t2}`)} より、${renderMathHTML(`r = ${rTex}`)} です。`,
+                        `<strong>一般項の公式 ${renderMathHTML('a_n = ar^{n-1}')} に代入する：</strong><br>${renderMathHTML(`a_n = ${t1} \\cdot ${rParen}^{n-1}`)}`,
+                        `<strong>指数法則でまとめる：</strong><br>初項と公比がどちらも ${renderMathHTML(rTex)} なので、<br>${renderMathHTML(`a_n = ${rParen}^1 \\cdot ${rParen}^{n-1} = ${rParen}^n`)}`
+                    ]
+                };
+            } else {
+                // 例：-5, -10, -20, -40, ... （練習32(3)タイプ）や 3, -6, 12, -24, ...
+                const a = randChoice([-5, -4, -3, -2, 2, 3, 4, 5]);
+                const r = randChoice([2, 3, -2, -3]);
+                const t1 = a;
+                const t2 = a * r;
+                const t3 = a * r * r;
+                const t4 = a * r * r * r;
+
+                const rPowNMinus1 = r < 0 ? `(${r})^{n-1}` : `${r}^{n-1}`;
+                const rPowN = r < 0 ? `(${r})^n` : `${r}^n`;
+                const correctTex = `a_n = ${a}${r < 0 ? `(${r})^{n-1}` : ` \\cdot ${r}^{n-1}`}`;
+
+                const distractors = [
+                    { tex: `a_n = ${a}${r < 0 ? `(${r})^n` : ` \\cdot ${r}^n`}` },
+                    { tex: `a_n = ${r}${a < 0 ? `(${a})^{n-1}` : ` \\cdot ${a}^{n-1}`}` },
+                    { tex: `a_n = ${a}${(-r) < 0 ? `(${-r})^{n-1}` : ` \\cdot ${-r}^{n-1}`}` },
+                    { tex: `a_n = (${a * r})^{n-1}` }
+                ];
+
+                const choices = buildFiveChoices(
+                    { tex: correctTex },
+                    distractors,
+                    (k) => ({ tex: `a_n = ${a + k} \\cdot ${rPowNMinus1}` })
+                );
+
+                return {
+                    patternId: 'geom_general_seq',
+                    filterGroup: 'geom',
+                    categoryName: '等比数列の一般項（数列から）',
+                    refLabel: 'プリント 練習32(3)',
+                    instruction: '次の等比数列 {aₙ} の一般項 aₙ を求めよ。',
+                    problemTex: `${t1},\\ ${t2},\\ ${t3},\\ ${t4},\\ \\dots`,
+                    choices,
+                    formulaTex: `a_n = ar^{n-1} \\qquad \\left(\\text{公比 } r = \\frac{a_2}{a_1}\\right)`,
+                    steps: [
+                        `<strong>初項と公比を求める：</strong><br>先頭の項より初項は ${renderMathHTML(`a = ${t1}`)} です。<br>公比 ${renderMathHTML('r')} は第2項を第1項で割って求めます。<br>${renderMathHTML(`r = \\frac{${t2}}{${t1}} = ${r}`)}`,
+                        `<strong>一般項の公式 ${renderMathHTML('a_n = ar^{n-1}')} に代入する：</strong><br>初項 ${renderMathHTML(`a = ${a}`)}、公比 ${renderMathHTML(`r = ${r}`)} を代入すると、<br>${renderMathHTML(`a_n = ${a} \\cdot ${rPowNMinus1}`)}`
+                    ]
+                };
+            }
+        }
+
+        /**
+         * パターン6：等比数列の初項から第5項までの書き出し（練習29, 30）
+         */
+        function generateGeomFirstFive() {
+            const a = randChoice([2, 3, 4, 5, 6, -2, -3, -4]);
+            const r = randChoice([2, 3, 4, 5, -2, -3]);
+
+            const terms = [a];
+            for (let i = 1; i < 5; i++) {
+                terms.push(terms[i - 1] * r);
+            }
+
+            const formatSeq = (arr) => arr.join(',\\ ');
+            const correctTex = formatSeq(terms);
+
+            // よくある誤答パターン：
+            // 1. 等差数列として足してしまう
+            const arithTerms = [a, a + r, a + 2 * r, a + 3 * r, a + 4 * r];
+            // 2. 符号反転ミス（公比の符号逆）
+            const signFlipTerms = [a, a * (-r), a * r * r, a * (-r) * r * r, a * Math.pow(r, 4)];
+            // 3. 第2項から始めてしまう（初項を飛ばす）
+            const shiftedTerms = [a * r, a * r * r, a * Math.pow(r, 3), a * Math.pow(r, 4), a * Math.pow(r, 5)];
+            // 4. 途中で計算ミス（第4項・第5項）
+            const calcErrorTerms = [terms[0], terms[1], terms[2], terms[3] + r, terms[4] + r];
+
+            const choices = buildFiveChoices(
+                { tex: correctTex },
+                [
+                    { tex: formatSeq(arithTerms) },
+                    { tex: formatSeq(signFlipTerms) },
+                    { tex: formatSeq(shiftedTerms) },
+                    { tex: formatSeq(calcErrorTerms) }
+                ],
+                (k) => ({ tex: formatSeq(terms.map((v, idx) => idx === 4 ? v + k * 2 : v)) })
+            );
+
+            return {
+                patternId: 'geom_first_five',
+                filterGroup: 'geom',
+                categoryName: '等比数列の項の書き出し',
+                refLabel: 'プリント 練習29, 30',
+                instruction: '次の等比数列の初項から第5項までを求めよ。',
+                problemTex: `\\text{初項 } ${a},\\ \\text{公比 } ${r}`,
+                choices,
+                formulaTex: `\\text{初項 } a \\text{ に公比 } r \\text{ を次々と掛けていく} \\quad (a_1 = a,\\ a_{k+1} = a_k \\cdot r)`,
+                steps: [
+                    `<strong>第1項（初項）：</strong> ${renderMathHTML(`a_1 = ${terms[0]}`)}`,
+                    `<strong>第2項：</strong> ${renderMathHTML(`${terms[0]} \\times ${parenNeg(r)} = ${terms[1]}`)}`,
+                    `<strong>第3項：</strong> ${renderMathHTML(`${terms[1]} \\times ${parenNeg(r)} = ${terms[2]}`)}`,
+                    `<strong>第4項：</strong> ${renderMathHTML(`${terms[2]} \\times ${parenNeg(r)} = ${terms[3]}`)}`,
+                    `<strong>第5項：</strong> ${renderMathHTML(`${terms[3]} \\times ${parenNeg(r)} = ${terms[4]}`)}<br>以上より、求める5つの項は ${renderMathHTML(correctTex)} です。`
+                ]
+            };
+        }
+
+        // パターンIDと生成関数のマッピング
+        const GENERATORS = {
+            arith_sum: generateArithSum,
+            nat_sum: generateNatSum,
+            odd_sum: generateOddSum,
+            geom_general_given: generateGeomGeneralGiven,
+            geom_general_seq: generateGeomGeneralSeq,
+            geom_first_five: generateGeomFirstFive
+        };
+
+        const FILTER_PATTERNS = {
+            all: ['arith_sum', 'nat_sum', 'odd_sum', 'geom_general_given', 'geom_general_seq', 'geom_first_five'],
+            arith_sum: ['arith_sum'],
+            nat_odd_sum: ['nat_sum', 'odd_sum'],
+            geom: ['geom_general_given', 'geom_general_seq', 'geom_first_five']
+        };
+
+        // ==========================================
+        // アプリ状態管理
+        // ==========================================
+        const state = {
+            currentFilter: 'all',
+            currentQuestion: null,
+            answered: false,
+            stats: {
+                total: 0,
+                correct: 0,
+                streak: 0
+            }
+        };
+
+        // DOM要素の参照
+        const els = {
+            flashcard: document.getElementById('flashcard'),
+            categoryBadge: document.getElementById('q-category-badge'),
+            refBadge: document.getElementById('q-ref-badge'),
+            instruction: document.getElementById('q-instruction'),
+            mathBox: document.getElementById('q-math-box'),
+            choicesContainer: document.getElementById('choices-container'),
+            answerStatusText: document.getElementById('answer-status-text'),
+            explanationPanel: document.getElementById('explanation-panel'),
+            resultBanner: document.getElementById('result-banner'),
+            resultIcon: document.getElementById('result-icon'),
+            resultTitle: document.getElementById('result-title'),
+            resultSubtitle: document.getElementById('result-subtitle'),
+            expFormula: document.getElementById('exp-formula'),
+            expSteps: document.getElementById('exp-steps'),
+            statStreak: document.getElementById('stat-streak'),
+            statRate: document.getElementById('stat-rate'),
+            statTotal: document.getElementById('stat-total'),
+            btnNext: document.getElementById('btn-next'),
+            btnRetrySimilar: document.getElementById('btn-retry-similar'),
+            btnSkip: document.getElementById('btn-skip'),
+            filterBtns: document.querySelectorAll('.filter-btn')
+        };
+
+        // ==========================================
+        // UI描画・インタラクションロジック
+        // ==========================================
+
+        function updateStatsUI() {
+            els.statStreak.textContent = state.stats.streak;
+            els.statTotal.textContent = state.stats.total;
+            if (state.stats.total === 0) {
+                els.statRate.textContent = '--%';
+            } else {
+                const rate = Math.round((state.stats.correct / state.stats.total) * 100);
+                els.statRate.textContent = `${rate}%`;
+            }
+        }
+
+        function triggerCardAnimation() {
+            els.flashcard.classList.remove('card-animate');
+            void els.flashcard.offsetWidth; // reflow
+            els.flashcard.classList.add('card-animate');
+        }
+
+        function loadQuestion(forcedPatternId = null) {
+            state.answered = false;
+
+            // 出題パターンの決定
+            let patternId = forcedPatternId;
+            if (!patternId) {
+                const candidates = FILTER_PATTERNS[state.currentFilter] || FILTER_PATTERNS.all;
+                // 前回と同じパターンが連続しすぎないように少し配慮
+                if (candidates.length > 1 && state.currentQuestion) {
+                    const filtered = candidates.filter(id => id !== state.currentQuestion.patternId);
+                    patternId = randChoice(filtered);
+                } else {
+                    patternId = randChoice(candidates);
+                }
+            }
+
+            const q = GENERATORS[patternId]();
+            state.currentQuestion = q;
+
+            // メタ情報・問題文のセット
+            els.categoryBadge.textContent = q.categoryName;
+            els.refBadge.textContent = q.refLabel;
+            els.instruction.textContent = q.instruction;
+            els.mathBox.innerHTML = renderMathHTML(q.problemTex, true);
+            els.answerStatusText.textContent = '';
+
+            // 解説パネルを隠す
+            els.explanationPanel.classList.add('hidden');
+
+            // 5択ボタンの描画
+            const labels = ['A', 'B', 'C', 'D', 'E'];
+            els.choicesContainer.innerHTML = '';
+
+            q.choices.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.index = idx;
+                btn.className = [
+                    'choice-btn w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 bg-white',
+                    'hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.995]',
+                    'transition-all flex items-center gap-3.5 group cursor-pointer'
+                ].join(' ');
+
+                btn.innerHTML = `
+                    <span class="choice-label w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                        ${labels[idx]}
+                    </span>
+                    <div class="flex-1 overflow-x-auto py-0.5 text-base sm:text-lg font-medium text-slate-800">
+                        ${renderMathHTML(choice.tex, false)}
+                    </div>
+                    <span class="choice-badge text-xs font-bold px-2.5 py-1 rounded-lg hidden shrink-0"></span>
+                `;
+
+                btn.addEventListener('click', () => handleSelectChoice(idx));
+                els.choicesContainer.appendChild(btn);
+            });
+
+            triggerCardAnimation();
+        }
+
+        function handleSelectChoice(selectedIndex) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = state.currentQuestion;
+            const selectedChoice = q.choices[selectedIndex];
+            const isCorrect = selectedChoice.isCorrect;
+
+            // 成績の更新
+            state.stats.total += 1;
+            if (isCorrect) {
+                state.stats.correct += 1;
+                state.stats.streak += 1;
+            } else {
+                state.stats.streak = 0;
+            }
+            updateStatsUI();
+
+            // 各選択肢ボタンの見た目更新
+            const buttons = els.choicesContainer.querySelectorAll('.choice-btn');
+            buttons.forEach((btn, idx) => {
+                const choice = q.choices[idx];
+                const labelEl = btn.querySelector('.choice-label');
+                const badgeEl = btn.querySelector('.choice-badge');
+
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+
+                if (choice.isCorrect) {
+                    // 正解の選択肢を緑で強調
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/80');
+                    labelEl.classList.remove('bg-slate-100', 'text-slate-700', 'group-hover:bg-indigo-600');
+                    labelEl.classList.add('bg-emerald-600', 'text-white');
+                    badgeEl.textContent = '正解';
+                    badgeEl.classList.remove('hidden');
+                    badgeEl.classList.add('bg-emerald-600', 'text-white');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    // ユーザーが選んだ誤答を赤で強調
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50/80');
+                    labelEl.classList.remove('bg-slate-100', 'text-slate-700', 'group-hover:bg-indigo-600');
+                    labelEl.classList.add('bg-rose-600', 'text-white');
+                    badgeEl.textContent = 'あなたの解答';
+                    badgeEl.classList.remove('hidden');
+                    badgeEl.classList.add('bg-rose-600', 'text-white');
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            });
+
+            // 結果バナーの構築
+            if (isCorrect) {
+                els.answerStatusText.textContent = '正解！';
+                els.answerStatusText.className = 'text-xs font-bold text-emerald-600';
+                els.resultBanner.className = 'rounded-2xl p-4 mb-5 flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 text-emerald-900';
+                els.resultIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold shrink-0 bg-emerald-600 text-white';
+                els.resultIcon.textContent = '○';
+                els.resultTitle.textContent = '正解です！素晴らしい！';
+                els.resultSubtitle.textContent = '念のため下の公式と計算ステップも確認しておきましょう。';
+            } else {
+                els.answerStatusText.textContent = '不正解';
+                els.answerStatusText.className = 'text-xs font-bold text-rose-600';
+                els.resultBanner.className = 'rounded-2xl p-4 mb-5 flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-900';
+                els.resultIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold shrink-0 bg-rose-600 text-white';
+                els.resultIcon.textContent = '×';
+                els.resultTitle.textContent = '惜しい！計算過程を確認しよう';
+                els.resultSubtitle.textContent = 'どこでつまずいたか、下のステップ解説で順番にチェック！';
+            }
+
+            // 公式とステップ解説のレンダリング
+            els.expFormula.innerHTML = renderMathHTML(q.formulaTex, true);
+            els.expSteps.innerHTML = '';
+            q.steps.forEach((stepHtml, i) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-3 bg-slate-50/90 p-3.5 rounded-xl border border-slate-100';
+                li.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        ${i + 1}
+                    </span>
+                    <div class="flex-1 overflow-x-auto">${stepHtml}</div>
+                `;
+                els.expSteps.appendChild(li);
+            });
+
+            // 解説パネル表示＆スムーズスクロール
+            els.explanationPanel.classList.remove('hidden');
+            setTimeout(() => {
+                els.explanationPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 60);
+        }
+
+        // ==========================================
+        // イベントリスナー登録
+        // ==========================================
+
+        // 単元フィルター切り替え
+        els.filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+                state.currentFilter = filter;
+
+                els.filterBtns.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white', 'text-slate-600', 'hover:bg-slate-50', 'border', 'border-slate-200');
+                });
+                btn.classList.remove('bg-white', 'text-slate-600', 'hover:bg-slate-50', 'border', 'border-slate-200');
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+
+                loadQuestion();
+            });
+        });
+
+        // 次の問題へ
+        els.btnNext.addEventListener('click', () => {
+            loadQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // 同じパターンの類題に挑戦（数値違い）
+        els.btnRetrySimilar.addEventListener('click', () => {
+            if (state.currentQuestion) {
+                loadQuestion(state.currentQuestion.patternId);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        // 数値を変えて再出題（スキップ）
+        els.btnSkip.addEventListener('click', () => {
+            if (state.currentQuestion) {
+                loadQuestion(state.currentQuestion.patternId);
+            } else {
+                loadQuestion();
+            }
+        });
+
+        // 初期起動
+        window.addEventListener('DOMContentLoaded', () => {
+            loadQuestion();
+        });
+    </script>
+</body>
+</html>
